@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado de Obesidade - Preparatório Residência Médica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-label { transition: all 0.2s ease-in-out; }
+        .option-label:hover:not(.answered) { background-color: #f3f4f6; border-color: #9ca3af; }
+        .selected:not(.answered) { background-color: #eff6ff; border-color: #3b82f6; }
+        .correct { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46; }
+        .incorrect { background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .answered { pointer-events: none; }
+        
+        /* Custom Scrollbar for a cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-12">
+
+    <!-- Header -->
+    <header class="bg-blue-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-stethoscope"></i> Simulado Interativo: Obesidade
+                </h1>
+                <p class="text-blue-200 text-sm mt-1">Farmacologia, Neurobiologia e Tratamento Cirúrgico</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-blue-700 px-4 py-2 rounded-lg text-center shadow-inner">
+                <span class="text-sm uppercase tracking-wider font-semibold text-blue-200">Placar</span>
+                <div class="text-xl font-bold"><span id="score">0</span> / 18</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 mt-8" id="quiz-container">
+        <!-- O conteúdo será injetado pelo JavaScript -->
+    </main>
+
+    <div class="max-w-5xl mx-auto px-4 mt-8 text-center hidden" id="finish-container">
+        <div class="bg-white p-8 rounded-xl shadow-lg border border-slate-200">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Simulado Concluído!</h2>
+            <p class="text-lg text-slate-600 mb-6">Você acertou <strong id="final-score" class="text-blue-600">0</strong> de 18 questões.</p>
+            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-colors text-lg">
+                <i class="fas fa-redo mr-2"></i> Refazer Simulado
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 1,
+                text: "Uma paciente de 48 anos, com Índice de Massa Corporal (IMC) de 31 kg/m², procura atendimento ambulatorial para perda de peso. Apresenta diagnóstico prévio de Diabetes Mellitus tipo 2 (DM2), hipertensão arterial sistêmica de difícil controle e histórico de infarto agudo do miocárdio há 2 anos. Relata diversas tentativas frustradas de perda de peso apenas com dieta e exercícios. Considerando as opções farmacológicas para o tratamento da obesidade e o perfil da paciente, assinale a alternativa que apresenta a conduta correta e sua respectiva justificativa fisiopatológica.",
+                options: [
+                    { id: 'A', text: "A introdução de sibutramina é a escolha mais adequada, pois age inibindo a recaptação de dopamina e serotonina, promovendo saciedade precoce, devendo-se apenas monitorar a pressão arterial quinzenalmente." },
+                    { id: 'B', text: "O tratamento medicamentoso não está indicado neste momento, pois a paciente deve comprovar falha em tratamento não farmacológico supervisionado por no mínimo 6 meses antes de qualquer prescrição." },
+                    { id: 'C', text: "A sibutramina está formalmente contraindicada para essa paciente, pois o prolongamento da saciedade induzido pela inibição da recaptação de norepinefrina e serotonina não supera os riscos cardiovasculares em pacientes com DM2 e histórico de doença coronariana ou hipertensão mal controlada." },
+                    { id: 'D', text: "O uso de orlistate deve ser prescrito com cautela extrema, visto que seu mecanismo de inibição reversível das lipases hepáticas pode agravar a resistência à insulina associada ao DM2 da paciente." },
+                    { id: 'E', text: "A associação bupropiona/naltrexona é a única opção viável, pois a naltrexona age como um agonista dos receptores opioides, potencializando o efeito termogênico da bupropiona sem afetar a pressão arterial." }
+                ],
+                correct: 'C',
+                explanation: "A sibutramina inibe a recaptação de norepinefrina e serotonina. O estudo SCOUT demonstrou que ela é formalmente contraindicada em pacientes com DM2 com fator de risco associado, doença arterial coronariana, arritmia, histórico de AVC e HAS mal controlada. As demais estão incorretas: falha em dieta calórica prévia já autoriza tratamento se IMC preencher critérios (no caso, 31). Orlistate age no lúmen GI inibindo lipases gástricas/pancreáticas irreversivelmente, não sendo absorvido para lesar fígado ou causar resistência à insulina. A naltrexona é antagonista (não agonista) opioide."
+            },
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 2,
+                text: "Um paciente em acompanhamento para controle de peso relata que, no período noturno, apresenta um desejo incontrolável e urgente de consumir alimentos específicos, geralmente ricos em açúcares e gorduras, mesmo após ter realizado um jantar com aporte calórico adequado. Esse comportamento é refratário a orientações nutricionais simples. Sobre a neurobiologia desse quadro clínico e seu manejo, é correto afirmar:",
+                options: [
+                    { id: 'A', text: "O quadro descreve a fome fisiológica mediada por déficit calórico agudo, cujo tratamento ideal envolve a inibição dos neurônios POMC no núcleo arqueado do hipotálamo." },
+                    { id: 'B', text: "Trata-se de craving alimentar, um fenômeno impulsionado pela necessidade de restaurar a homeostase energética, saciado facilmente por qualquer macronutriente disponível." },
+                    { id: 'C', text: "O sintoma central relatado possui uma forte base hedônica, envolvendo a ativação das vias dopaminérgicas mesolímbicas, com projeções da área tegmentar ventral para o núcleo accumbens, ocorrendo independentemente de déficit calórico." },
+                    { id: 'D', text: "A prescrição de orlistate é altamente eficaz para esse sintoma, pois a inibição da absorção de gorduras reduz retroativamente a sinalização dopaminérgica de recompensa no sistema nervoso central." },
+                    { id: 'E', text: "A bupropiona, isoladamente, bloqueia a via mesolímbica de recompensa ao atuar como antagonista dopaminérgico, sendo o tratamento de escolha para inibir o craving por doces." }
+                ],
+                correct: 'C',
+                explanation: "O texto define craving (fissura) como desejo intenso e incontrolável por alimentos específicos, de base hedônica. Envolve a ativação das vias dopaminérgicas mesolímbicas (da área tegmentar ventral para o núcleo accumbens), independente de homeostase ou déficit calórico. Fome fisiológica é para homeostase. Bupropiona isolada não bloqueia totalmente o sistema; a Naltrexona é necessária para amplificar a resposta inibindo o prazer (antagonista mi-opioide). Orlistate age apenas de forma luminal/tópica, não no SNC."
+            },
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 3,
+                text: "A via da pró-opiomelanocortina (POMC) é o eixo central da regulação hipotalâmica do apetite. Para que o controle do peso seja eficaz, o sistema nervoso central utiliza não apenas neurotransmissores estimulatórios, mas também complexas alças de retroalimentação (feedback). Sobre a neurofisiologia desse sistema e o mecanismo de ação da associação bupropiona/naltrexona, assinale a correta:",
+                options: [
+                    { id: 'A', text: "A liberação do hormônio alfa-MSH a partir da clivagem da POMC estimula os receptores MC4R, causando potente efeito orexígeno e diminuição do gasto energético basal." },
+                    { id: 'B', text: "A beta-endorfina, co-liberada com o alfa-MSH pelo neurônio POMC, atua de forma autócrina ligando-se aos receptores mi-opioides no próprio neurônio, exercendo um feedback negativo que freia a liberação de alfa-MSH." },
+                    { id: 'C', text: "A naltrexona age como um agonista competitivo dos receptores opioides no SNC, mimetizando a ação da beta-endorfina e, consequentemente, prolongando a supressão do apetite induzida pela bupropiona." },
+                    { id: 'D', text: "A bupropiona diminui a ingestão de alimentos por ser um inibidor seletivo da recaptação de serotonina, estimulando diretamente o núcleo arqueado a produzir peptídeo relacionado ao agouti (AgRP)." },
+                    { id: 'E', text: "O alfa-MSH é sintetizado exclusivamente na periferia, onde atua nos melanócitos (receptores MC1R), não possuindo função clinicamente relevante na homeostase metabólica central." }
+                ],
+                correct: 'B',
+                explanation: "A beta-endorfina, um opioide endógeno liberado pelo neurônio POMC junto com o alfa-MSH, liga-se aos receptores mi-opioides no próprio neurônio em um efeito autócrino (feedback negativo), inibindo a atividade do POMC e freando a liberação de alfa-MSH para evitar supressão excessiva alimentar. O alfa-MSH atua no MC4R reduzindo (efeito anorexígeno) e não aumentando o apetite. A Naltrexona é antagonista opioide (bloqueia o feedback da beta-endorfina)."
+            },
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 4,
+                text: "Paciente de 35 anos, em uso crônico de Orlistate 120 mg, 3 vezes ao dia, comparece à consulta queixando-se de urgência fecal, fezes com aspecto oleoso e flatulência excessiva. Relata também, recentemente, dificuldade de adaptação visual em ambientes com baixa luminosidade. Com base no mecanismo de ação do fármaco e no quadro apresentado, a principal hipótese fisiopatológica para os sintomas visuais é:",
+                options: [
+                    { id: 'A', text: "A inibição irreversível das lipases gástricas e pancreáticas reduziu a hidrólise de triglicerídeos, causando disabsorção lipídica grave e consequente deficiência de vitaminas hidrossolúveis, como o complexo B." },
+                    { id: 'B', text: "A urgência fecal e a esteatorreia indicam toxicidade hepática direta do orlistate, levando a uma falência na conversão do caroteno em vitamina A, resultando em cegueira noturna." },
+                    { id: 'C', text: "A redução em cerca de 30% da absorção da gordura ingerida, inerente ao mecanismo do fármaco, levou à deficiência crônica de vitaminas lipossolúveis, especificamente a vitamina A, justificando a alteração visual." },
+                    { id: 'D', text: "O orlistate atua no sistema nervoso central inibindo a recaptação de norepinefrina, o que gera um efeito colateral de midríase crônica e fotofobia secundária." },
+                    { id: 'E', text: "Os sintomas gastrointestinais descritos ocorrem em menos de 10% dos pacientes que usam a medicação, e os sintomas visuais são idiopáticos, não possuindo correlação com a inibição das lipases." }
+                ],
+                correct: 'C',
+                explanation: "O orlistate inibe as lipases gástricas e pancreáticas de forma irreversível, o que causa redução da hidrólise de triglicerídeos. Isso diminui em 30% a absorção de gordura (eliminada nas fezes - esteatorreia/urgência). Como as vitaminas A, D, E e K precisam de gordura para serem absorvidas (lipossolúveis), há risco de deficiência, justificando a cegueira noturna (hipovitaminose A). Não afeta complexo B (hidrossolúvel). Efeitos GIs são extremamente comuns (>10%)."
+            },
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 5,
+                text: "Um ensaio clínico randomizado duplo-cego avalia a eficácia da associação bupropiona/naltrexona no manejo do peso. Observou-se que o controle precoce de um sintoma específico é um forte preditor de sucesso terapêutico em longo prazo. Sobre os achados clássicos envolvendo essa medicação, é correto afirmar que:",
+                options: [
+                    { id: 'A', text: "O controle do craving nas primeiras 8 semanas de tratamento é um forte preditor de boa resposta na perda de peso contínua." },
+                    { id: 'B', text: "A bupropiona restaura os níveis de serotonina no núcleo arqueado, sendo o único componente responsável pelo sucesso em pacientes que não apresentam fissura alimentar." },
+                    { id: 'C', text: "A associação de bupropiona e naltrexona é isenta de riscos cardiovasculares, não havendo relatos de aumento da pressão arterial ou frequência cardíaca entre seus efeitos colaterais comuns." },
+                    { id: 'D', text: "Pacientes que não responderam com redução do craving na semana 8 tenderam a apresentar perdas de peso superiores a 10% ao final de 56 semanas, devido a vias metabólicas alternativas." },
+                    { id: 'E', text: "A medicação está contraindicada em pacientes com compulsão alimentar, devendo ser substituída imediatamente por topiramato associado a inibidores da recaptação de serotonina." }
+                ],
+                correct: 'A',
+                explanation: "O controle do craving nas primeiras 8 semanas de uso do Contrave é considerado um preditor clínico de boa resposta na manutenção da perda de peso. A bupropiona atua nas vias dopaminérgicas/noradrenérgicas (não serotoninérgicas). Entre os efeitos colaterais da associação estão relatos de aumento da PA e FC (simpaticomimético). Pacientes que não respondem ao controle da fissura têm perdas pífias (<5%)."
+            },
+            {
+                topic: "Tópico 1: Neurobiologia da Fome, Craving e Fármacos de Ação Central/Periférica",
+                id: 6,
+                text: "No contexto da prescrição off-label para o tratamento da obesidade, um psiquiatra avalia um paciente com Transtorno de Compulsão Alimentar (TCA) severo associado a Transtorno de Déficit de Atenção e Hiperatividade (TDAH). Considerando a fisiologia dos neurotransmissores e as opções terapêuticas reconhecidas na prática clínica, qual dos seguintes agentes tem racionalidade clínica (off-label ou em bula em determinados países) atuando nas vias de norepinefrina e dopamina para este perfil específico?",
+                options: [
+                    { id: 'A', text: "Topiramato, por seu potente efeito serotoninérgico direto." },
+                    { id: 'B', text: "Sertralina, devido ao seu antagonismo glutamatérgico no sistema límbico." },
+                    { id: 'C', text: "Lisdexanfetamina, por atuar nas vias de norepinefrina e dopamina, auxiliando no controle do TDAH e do TCA." },
+                    { id: 'D', text: "Fluoxetina em altas doses, por seu efeito agonista sobre a proteína POMC." },
+                    { id: 'E', text: "Orlistate, por modular indiretamente a absorção de triptofano intestinal, precursor da dopamina." }
+                ],
+                correct: 'C',
+                explanation: "Para TCA e TDAH, o agente que age nas vias de norepinefrina e dopamina descrito no texto com uso off-label (ou aprovado em bula lá fora) é a lisdexanfetamina. Topiramato é antiglutamatérgico. Sertralina e fluoxetina são agentes serotoninérgicos."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 7,
+                text: "Sobre a evolução da farmacoterapia da obesidade, as incretinas ganharam protagonismo, sobretudo os análogos de GLP-1. Em relação à Liraglutida e à Semaglutida, analise os mecanismos de ação abaixo e assinale a alternativa que descreve corretamente a neuroendocrinologia dessas moléculas:",
+                options: [
+                    { id: 'A', text: "Estimulam indiretamente os neurônios que expressam neuropeptídeo Y (NPY) e peptídeo relacionado ao agouti (AgRP), promovendo saciedade." },
+                    { id: 'B', text: "Atuam exclusivamente no trato gastrointestinal, acelerando o esvaziamento gástrico e diminuindo a captação de glicose enteral." },
+                    { id: 'C', text: "Estimulam diretamente os neurônios POMC/CART no hipotálamo, inibem a neurotransmissão nos neurônios NPY/AgRP, retardam o esvaziamento gástrico e melhoram a sensibilidade insulínica, inclusive no cérebro." },
+                    { id: 'D', text: "Promovem perda de peso superior a 40% em todos os pacientes, substituindo de forma definitiva a necessidade de cirurgia bariátrica sem a necessidade de uso crônico." },
+                    { id: 'E', text: "A semaglutida atua inibindo as lipases intestinais, não possuindo ação em receptores de GLP-1 pancreáticos, o que justifica sua segurança em pacientes com diabetes." }
+                ],
+                correct: 'C',
+                explanation: "Os agonistas de GLP-1 estimulam diretamente os neurônios POMC/CART (gerando saciedade) e indiretamente inibem os neurônios orexígenos NPY/AgRP. Além disso, retardam o esvaziamento gástrico e melhoram a sensibilidade insulínica central e periférica. A perda de 20% atinge cerca de 30% dos pacientes, e o uso deve ser considerado crônico."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 8,
+                text: "Durante muitos anos, postulou-se na endocrinologia que o Polipeptídio Insulinotrópico Dependente de Glicose (GIP) isolado teria um efeito obesogênico. No entanto, o surgimento de moléculas como a Tirzepatida revelou o chamado 'paradoxo do GIP'. A explicação fisiopatológica correta para o profundo sucesso sinérgico no emagrecimento dessa medicação é:",
+                options: [
+                    { id: 'A', text: "A coativação dos receptores GIP e GLP-1 destrói os adipócitos de forma irreversível através de apoptose mediada por linfócitos T." },
+                    { id: 'B', text: "O GIP periférico causa lipólise severa isoladamente; no entanto, quando associado ao GLP-1, ele protege o músculo da mioesteatose." },
+                    { id: 'C', text: "O GIP possui receptores no sistema nervoso central que, quando associados ao GLP-1, intensificam a sinalização anorética no hipotálamo. Além disso, o agonismo GIP atua como 'amortecedor' de náuseas, permitindo doses maiores e mais eficazes." },
+                    { id: 'D', text: "A tirzepatida é um agonista exclusivo do receptor de GLP-1 que sofreu mutação estrutural para não se ligar ao GIP, evitando assim a lipogênese periférica que causaria ganho de peso." },
+                    { id: 'E', text: "O efeito emagrecedor do duplo agonista deve-se exclusivamente ao aumento massivo da excreção urinária de glicose (efeito glicosúrico), sem qualquer ação no hipotálamo." }
+                ],
+                correct: 'C',
+                explanation: "Historicamente achava-se que o GIP era obesogênico por atuar na captação periférica de lípides. O 'paradoxo' resolve-se porque o agonismo GIP no Sistema Nervoso Central, quando associado ao GLP-1, intensifica a sinalização anorética e saciedade. Além disso, o GIP amortece as náuseas do GLP-1, permitindo o uso de doses maiores. Esse forte efeito central anula o efeito periférico lipogênico."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 9,
+                text: "A infiltração anormal de gordura no tecido muscular esquelético é uma condição cada vez mais diagnosticada em pacientes com obesidade e síndrome metabólica, afetando a qualidade muscular mesmo com a manutenção da massa total aparente. Sobre essa condição, é correto afirmar:",
+                options: [
+                    { id: 'A', text: "A mioesteatose caracteriza-se pelo acúmulo de lipídios intramiocelulares e intermusculares, associando-se fortemente à resistência à insulina, disfunção mitocondrial e inflamação crônica, comprometendo a capacidade contrátil e metabólica do músculo." },
+                    { id: 'B', text: "Trata-se de uma adaptação fisiológica benéfica induzida pelos agonistas de GLP-1, permitindo que o músculo tenha energia estocada rapidamente disponível para contração anaeróbica intensa." },
+                    { id: 'C', text: "A mioesteatose é sinônimo de sarcopenia, definida exclusivamente pela perda quantitativa de volume muscular visível à inspeção clínica." },
+                    { id: 'D', text: "O diagnóstico padrão-ouro para essa condição é realizado através de biópsia hepática, uma vez que a gordura muscular reflete linearmente o grau de esteato-hepatite não alcoólica (MASH)." },
+                    { id: 'E', text: "A presença de gordura no músculo aumenta a sensibilidade periférica à insulina devido ao aumento do recrutamento de receptores GLUT-4 para a membrana celular do miócito." }
+                ],
+                correct: 'A',
+                explanation: "Mioesteatose é a infiltração de lípides nas fibras musculares (intra e intermuscular), associando-se a inflamação de baixo grau, resistência à insulina e disfunção mitocondrial, reduzindo função e qualidade sem necessariamente alterar o volume aparente do músculo. Reduz a força e piora metabolismo. Imagem é feita via TC, RM ou DEXA, não por biópsia hepática."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 10,
+                text: "O tratamento da obesidade frequentemente cursa com comorbidades hepáticas, como a MASH (esteato-hepatite associada à disfunção metabólica). Ensaios recentes com Semaglutida 2,4 mg/semana demonstraram impactos diretos na histologia hepática. Sobre esses desfechos, assinale a alternativa que reflete os dados corretos:",
+                options: [
+                    { id: 'A', text: "A semaglutida demonstrou agravar a fibrose hepática na maioria dos pacientes, sendo contraindicada em portadores de MASH." },
+                    { id: 'B', text: "Aproximadamente 62,9% dos pacientes tratados alcançaram resolução da inflamação (esteato-hepatite) sem piora da fibrose hepática, demonstrando a eficácia do tratamento além da perda de peso." },
+                    { id: 'C', text: "O fármaco promoveu reversão completa da cirrose hepática grau IV em 100% dos pacientes, regenerando totalmente o parênquima em 6 meses." },
+                    { id: 'D', text: "Não houve qualquer alteração em marcadores não invasivos, como ALT, AST e GGT, limitando o uso da medicação apenas para o controle glicêmico." },
+                    { id: 'E', text: "O desfecho combinado (resolução da inflamação associada à redução da fibrose simultaneamente) foi alcançado por mais de 90% dos pacientes em uso de placebo, inviabilizando a aprovação do GLP-1 para este fim." }
+                ],
+                correct: 'B',
+                explanation: "Estudos mostraram que 62,9% dos pacientes com MASH tratados com semaglutida alcançaram resolução da inflamação (esteato-hepatite) sem piorar a fibrose, contra 34,3% do grupo placebo. Houve também melhora nos marcadores não invasivos, como queda das enzimas hepáticas (ALT, AST e GGT)."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 11,
+                text: "A ABESO e a SBEM propuseram uma nova classificação para avaliar o sucesso do tratamento da obesidade, baseada no IMC máximo alcançado ao longo da vida, reconhecendo as adaptações corporais que dificultam a manutenção da perda de peso. Um paciente cujo IMC máximo histórico foi de 45 kg/m² e que apresentou uma perda de peso mantida de 12% em relação a esse pico deve ter seu quadro classificado como:",
+                options: [
+                    { id: 'A', text: "Obesidade não responsiva, pois apenas perdas superiores a 20% apresentam impacto em desfechos cardiovasculares." },
+                    { id: 'B', text: "Obesidade controlada, pois para a faixa de IMC máximo entre 40 e 50 kg/m², qualquer perda superior a 10% já recebe essa classificação." },
+                    { id: 'C', text: "Obesidade reduzida, visto que, para pacientes com IMC máximo entre 40 e 50 kg/m², a faixa de 10% a 14,9% de perda enquadra-se como doença reduzida." },
+                    { id: 'D', text: "Obesidade controlada, já que perdas entre 5% e 10% são o limite máximo exigido para IMC > 40 kg/m²." },
+                    { id: 'E', text: "Sem mudanças, pois o peso perdido foi recuperado parcialmente pelo mecanismo de set point hipotalâmico." }
+                ],
+                correct: 'C',
+                explanation: "De acordo com a nova classificação (ABESO/SBEM) para pacientes que tiveram um IMC máximo histórico na faixa de 40 a 50 kg/m²: perdas entre 10% a 14,9% configuram 'Obesidade Reduzida'. Apenas perdas acima de 15% nessa faixa de IMC máximo configuram 'Obesidade Controlada'."
+            },
+            {
+                topic: "Tópico 2: Incretinas, Duplos/Triplos Agonistas e Metas de Tratamento",
+                id: 12,
+                text: "Perspectivas futuras no tratamento clínico da obesidade incluem moléculas poli-agonistas, como a Retatrutida (triagonista de GLP-1, GIP e Glucagon). O racional farmacológico de incluir o agonismo do receptor de glucagon visa:",
+                options: [
+                    { id: 'A', text: "Reduzir o esvaziamento gástrico de forma isolada, diminuindo os efeitos colaterais de náusea comuns aos análogos de GLP-1." },
+                    { id: 'B', text: "Aumentar a oxidação de lipídeos e o efeito termogênico; o potencial hiperglicêmico do glucagon é brilhantemente neutralizado pelo coestímulo ao receptor de GLP-1." },
+                    { id: 'C', text: "Inibir diretamente as células beta pancreáticas, causando uma pseudo-diabetes transitória que força o corpo a utilizar proteínas musculares como fonte de energia primária." },
+                    { id: 'D', text: "Atuar como antagonista competitivo nos receptores opioides do núcleo arqueado, semelhante à naltrexona, inibindo a fissura por carboidratos." },
+                    { id: 'E', text: "Diminuir a resposta endógena à leptina, permitindo que os adipócitos sofram hiperplasia controlada e redistribuam a gordura visceral para o tecido subcutâneo." }
+                ],
+                correct: 'B',
+                explanation: "A Retatrutida (agonista GLP-1, GIP e Glucagon) inclui a via do glucagon para promover aumento da oxidação de lipídeos e forte efeito termogênico. O risco de hiperglicemia tradicionalmente causado pelo glucagon é contrabalançado e neutralizado pela ação insulinotrópica do GLP-1."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 13,
+                text: "Um homem de 32 anos possui IMC de 31 kg/m², apresentando Doença Hepática com Fibrose avançada (MASH) e Apneia do Sono grave. Relata não ter obtido sucesso após 3 anos de tratamento clínico otimizado e mudança de estilo de vida. Com base nos critérios de indicação para tratamento cirúrgico da obesidade, qual a conduta adequada?",
+                options: [
+                    { id: 'A', text: "A cirurgia não está indicada, pois o IMC mínimo obrigatório para qualquer procedimento bariátrico, mesmo com comorbidades, é de 35 kg/m²." },
+                    { id: 'B', text: "A cirurgia bariátrica possui indicação formal para este paciente, pois os novos critérios permitem a intervenção a partir de IMC ≥ 30 kg/m² na presença de doença hepática com fibrose e/ou apneia do sono grave." },
+                    { id: 'C', text: "A cirurgia é contraindicada temporariamente; o paciente deve atingir IMC ≥ 40 kg/m² para que o convênio ou SUS autorize o procedimento baseado nas diretrizes atuais." },
+                    { id: 'D', text: "A gastrectomia vertical (Sleeve) é a única técnica cirúrgica aprovada mundialmente para IMC entre 30 e 35 kg/m², sendo o bypass gástrico proibido nessa faixa." },
+                    { id: 'E', text: "A colocação de balão intragástrico é o procedimento definitivo e único recomendado, já que a indicação de transplante hepático futuro inviabiliza técnicas disabsortivas." }
+                ],
+                correct: 'B',
+                explanation: "As novas indicações bariátricas expandiram os critérios. O limite desceu: pacientes com IMC ≥ 30 kg/m² possuem indicação desde que associados a doenças graves como DM2, apneia do sono grave, doença cardiovascular grave, doença hepática com fibrose ou osteoartrose grave. Antes, exigia-se IMC ≥ 35 com comorbidades ou ≥ 40 puro."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 14,
+                text: "Na comparação anatômica e fisiológica entre o Bypass Gástrico em Y de Roux (RYGB) e a Gastrectomia Vertical (Sleeve), é fundamental compreender os desvios anatômicos gerados. Sobre essas técnicas cirúrgicas, é correto afirmar:",
+                options: [
+                    { id: 'A', text: "A Gastrectomia Vertical é uma técnica mista (restritiva e disabsortiva) onde ocorre a secção do jejuno e exclusão do duodeno, resultando em menor capacidade gástrica e desvio intestinal." },
+                    { id: 'B', text: "No RYGB, o alimento passa da pequena bolsa gástrica proximal diretamente para o jejuno (alça de Roux), desviando a maior parte do estômago, o duodeno e o jejuno proximal, onde ocorre a principal absorção de cálcio e ferro." },
+                    { id: 'C', text: "A Gastrectomia Vertical possui excelente ação antirrefluxo, pois a alta pressão intragástrica no tubo neoformado reconstrói o esfíncter esofágico inferior, sendo a cirurgia de escolha em pacientes com DRGE grave." },
+                    { id: 'D', text: "O Bypass Gástrico remove cerca de 80% do estômago do abdome, retirando o fundo gástrico e, consequentemente, eliminando quase 100% da produção de grelina corporal." },
+                    { id: 'E', text: "Em ambas as técnicas, o suco biliopancreático mistura-se ao bolo alimentar imediatamente após o piloro, não havendo risco de deficiências de vitaminas lipossolúveis." }
+                ],
+                correct: 'B',
+                explanation: "No RYGB (Bypass), é criada uma pequena bolsa anastomosada ao jejuno distal. Isso desvia o alimento do estômago distal, duodeno e jejuno proximal, que são os principais sítios absortivos de micronutrientes como cálcio e ferro. O Sleeve é restritivo puro, mantendo o duodeno, mas pode piorar o refluxo (DRGE). O estômago excluído no Bypass continua no abdome vivo, porém inativo ao bolo alimentar."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 15,
+                text: "Paciente de 40 anos, submetida a Bypass Gástrico em Y de Roux há 4 anos, comparece ao pronto-socorro com quadro de fadiga crônica, palidez, parestesia em membros inferiores e alteração na marcha (neuropatia periférica). Exames laboratoriais revelam anemia macrocítica grave. O mecanismo primário e o nutriente carencial responsável por esse quadro neurológico e hematológico são:",
+                options: [
+                    { id: 'A', text: "A deficiência de ferro (anemia microcítica), causada pela ausência de absorção na alça comum, levando à desmielinização dos tratos espinhais." },
+                    { id: 'B', text: "A síndrome de Wernicke-Korsakoff, causada por deficiência aguda de cálcio devido à exclusão jejunal, cursando com anemia megaloblástica e hiperparatireoidismo secundário." },
+                    { id: 'C', text: "A deficiência de Vitamina B12, decorrente da redução da secreção de ácido gástrico e menor exposição do alimento ao fator intrínseco no estômago reduzido, além da exclusão de áreas absortivas intestinais." },
+                    { id: 'D', text: "A deficiência de Tiamina (B1), gerada por hiperproliferação bacteriana (SIBO) crônica na alça biliopancreática cega, que consome toda a tiamina da dieta." },
+                    { id: 'E', text: "A deficiência de Vitamina D, secundária à perda de absorção de gorduras, que cursa classicamente com neuropatia periférica e anemia hemolítica." }
+                ],
+                correct: 'C',
+                explanation: "A Vitamina B12 sofre altíssimo impacto no Bypass, pois sua absorção requer fator intrínseco e clivagem dependente de ácido gástrico. Com a exclusão do estômago e redução de acidez, a deficiência de B12 cursa comumente com anemia megaloblástica (macrocítica) e neuropatia periférica de cordões posteriores. Ferro dá anemia microcítica sem neurotoxicidade direta."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 16,
+                text: "Sobre os protocolos e a rotina de suplementação e monitorização nutricional em longo prazo recomendados pelas sociedades médicas após cirurgias bariátricas (especialmente o RYGB), assinale a alternativa correta:",
+                options: [
+                    { id: 'A', text: "O cálcio deve ser reposto preferencialmente na forma de carbonato de cálcio, em dose única diária de 500 mg, administrada conjuntamente com suplemento de ferro para otimizar a absorção duodenal." },
+                    { id: 'B', text: "Mulheres em idade fértil submetidas ao Bypass ou Sleeve necessitam atingir cerca de 45-60 mg de ferro elementar ao dia, que deve ser ingerido distante do cálcio e, se possível, com vitamina C." },
+                    { id: 'C', text: "A suplementação de multivitamínico é recomendada apenas no primeiro ano de pós-operatório, momento em que ocorre adaptação total das microvilosidades do íleo terminal, suprindo todas as necessidades vitamínicas." },
+                    { id: 'D', text: "A monitorização bioquímica deve ocorrer a cada 3 meses para sempre, focando exclusivamente na dosagem de proteínas totais e frações, visto que a desnutrição proteica é a complicação fatal mais comum do Sleeve." },
+                    { id: 'E', text: "As formulações comuns de polivitamínicos de prateleira contêm zinco e cobre em excesso (acima de 50mg/dia), sendo tóxicas e contraindicadas nos protocolos da BOMSS/ASMBS." }
+                ],
+                correct: 'B',
+                explanation: "Recomenda-se para pacientes que ainda menstruam e foram operados de RYGB/Sleeve atingir 45-60 mg de ferro elementar por dia. Fundamentalmente, o ferro deve ser ingerido longe do cálcio (pois competem na absorção) e associado a vitamina C para melhor captação. O cálcio deve ser reposto na forma de citrato de cálcio e a suplementação vitamínica é para a vida toda."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 17,
+                text: "Durante as primeiras semanas de pós-operatório de Gastrectomia Vertical, um paciente evolui com intolerância alimentar grave, apresentando episódios de vômitos incoercíveis por mais de 10 dias. Dá entrada na emergência com quadro de confusão mental aguda, nistagmo e ataxia de marcha. Qual é a conduta médica imediata e a suspeita diagnóstica?",
+                options: [
+                    { id: 'A', text: "Suspeita de Dumping precoce; o tratamento consiste em hidratação vigorosa com soro glicosado a 50% endovenoso imediato." },
+                    { id: 'B', text: "Suspeita de cetoacidose bariátrica; requer insulinoterapia contínua e administração de bicarbonato de sódio em bolus." },
+                    { id: 'C', text: "Suspeita de encefalopatia por deficiência de Vitamina B12; a conduta é administrar cianocobalamina intramuscular e realizar transfusão sanguínea profilática." },
+                    { id: 'D', text: "Suspeita de deficiência aguda de Tiamina (B1) causando Síndrome de Wernicke; a conduta imediata é a administração endovenosa de tiamina, devendo preceder obrigatoriamente qualquer infusão de soluções contendo glicose." },
+                    { id: 'E', text: "Suspeita de hipomagnesemia severa por disabsorção; tratamento envolve infusão de sulfato de magnésio e bloqueadores neuromusculares." }
+                ],
+                correct: 'D',
+                explanation: "O quadro é típico e emergencial de Síndrome de Wernicke (encefalopatia de Wernicke), manifestada por confusão mental e ataxia, desencadeada por deficiência aguda de Tiamina (Vitamina B1) devido a vômitos incoercíveis e baixa ingesta precoce. A reposição venosa de tiamina deve preceder a glicose para evitar exaustão celular súbita e coma."
+            },
+            {
+                topic: "Tópico 3: Tratamento Cirúrgico, Indicações, Técnicas e Complicações Nutricionais",
+                id: 18,
+                text: "Técnicas cirúrgicas de obesidade podem causar complicações anatômicas e funcionais específicas. Em relação à complicação conhecida como Síndrome de Dumping, avalie as afirmações e marque a opção que explica sua fisiopatologia e incidência de forma correta:",
+                options: [
+                    { id: 'A', text: "O Dumping ocorre quase exclusivamente após o Sleeve gástrico, sendo causado pela chegada lenta de nutrientes hipertônicos ao íleo terminal, provocando hipoglicemia mediada por baixo GLP-1." },
+                    { id: 'B', text: "No RYGB, a alteração anatômica predispõe ao Dumping precoce, caracterizado por náusea, plenitude, diarreia e sintomas vasomotores, desencadeados pela chegada rápida e abrupta de refeições hiperosmolares no intestino delgado." },
+                    { id: 'C', text: "Trata-se de uma complicação psiquiátrica de ordem bulímica em pacientes pós-bariátricos, sem etiologia anatômica, devendo ser tratada com lisdexanfetamina." },
+                    { id: 'D', text: "É uma complicação infecciosa, sinônimo de hiperproliferação bacteriana do intestino delgado (SIBO), cujos sintomas centrais são artralgia e febre após a ingestão de gorduras." },
+                    { id: 'E', text: "Ocorre tardiamente no Bypass Gástrico devido à estenose da anastomose gastrojejunal, que causa retenção de alimento na bolsa gástrica e fermentação aguda mediada por fungos." }
+                ],
+                correct: 'B',
+                explanation: "A síndrome de Dumping (clássica do Bypass/RYGB) ocorre por alteração anatômica em que o piloro é excluído. Isso leva refeições hipertônicas e hiperosmolares muito rapidamente ao intestino, causando um fluxo osmótico de fluidos, manifestado por sintomas vasomotores e GI. O Sleeve mantém o piloro, sendo o risco muito menor ou ausente."
+            }
+        ];
+
+        let score = 0;
+        let answeredQuestions = 0;
+        const totalQuestions = questions.length;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            questions.forEach((q, index) => {
+                const questionHTML = `
+                    <div class="bg-white rounded-xl shadow-md p-6 mb-8 border border-slate-200" id="card-${q.id}">
+                        <div class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">${q.topic}</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Questão ${index + 1}</h3>
+                        <p class="text-slate-700 mb-6 leading-relaxed">${q.text}</p>
+                        
+                        <div class="flex flex-col gap-3" id="options-${q.id}">
+                            ${q.options.map(opt => `
+                                <label class="option-label border rounded-lg p-4 cursor-pointer flex items-start gap-3" data-qid="${q.id}" data-val="${opt.id}">
+                                    <div class="mt-0.5 font-bold text-slate-500 w-6 flex-shrink-0">${opt.id})</div>
+                                    <div class="text-slate-700">${opt.text}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-6 flex items-center justify-between">
+                            <button id="btn-${q.id}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors shadow disabled:opacity-50 disabled:cursor-not-allowed" onclick="checkAnswer(${q.id}, '${q.correct}')" disabled>
+                                Verificar Resposta
+                            </button>
+                            <span id="status-${q.id}" class="font-bold text-lg hidden"></span>
+                        </div>
+
+                        <div id="explanation-${q.id}" class="hidden mt-6 bg-slate-50 border-l-4 border-blue-500 rounded-r-lg p-5">
+                            <div class="font-bold text-blue-800 mb-2 text-lg">Gabarito: ${q.correct}</div>
+                            <p class="text-slate-700 leading-relaxed text-sm">${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHTML;
+            });
+
+            // Add Event Listeners for options
+            document.querySelectorAll('.option-label').forEach(label => {
+                label.addEventListener('click', function() {
+                    if (this.classList.contains('answered')) return;
+                    
+                    const qid = this.getAttribute('data-qid');
+                    
+                    // Remove selected class from all siblings
+                    document.querySelectorAll(`#options-${qid} .option-label`).forEach(l => {
+                        l.classList.remove('selected');
+                        l.style.borderColor = '#e2e8f0'; // reset border
+                    });
+                    
+                    // Add selected class to clicked
+                    this.classList.add('selected');
+                    
+                    // Enable button
+                    document.getElementById(`btn-${qid}`).disabled = false;
+                });
+            });
+        }
+
+        function checkAnswer(qid, correctVal) {
+            const optionsContainer = document.getElementById(`options-${qid}`);
+            const selectedOption = optionsContainer.querySelector('.selected');
+            const verifyBtn = document.getElementById(`btn-${qid}`);
+            const explanation = document.getElementById(`explanation-${qid}`);
+            const status = document.getElementById(`status-${qid}`);
+            
+            if (!selectedOption) return;
+
+            const selectedVal = selectedOption.getAttribute('data-val');
+            
+            // Mark all as answered to disable hover effects
+            optionsContainer.querySelectorAll('.option-label').forEach(l => {
+                l.classList.add('answered');
+                
+                // Highlight the correct one always
+                if (l.getAttribute('data-val') === correctVal) {
+                    l.classList.add('correct');
+                    l.innerHTML += ' <i class="fas fa-check-circle ml-auto text-emerald-600 text-xl"></i>';
+                }
+            });
+
+            // Handle the specific logic for the selected option
+            if (selectedVal === correctVal) {
+                score++;
+                status.innerHTML = '<i class="fas fa-check text-emerald-500"></i> Acertou!';
+                status.classList.add('text-emerald-500');
+            } else {
+                selectedOption.classList.add('incorrect');
+                selectedOption.innerHTML += ' <i class="fas fa-times-circle ml-auto text-red-500 text-xl"></i>';
+                status.innerHTML = '<i class="fas fa-times text-red-500"></i> Errou';
+                status.classList.add('text-red-500');
+            }
+
+            // Update UI
+            document.getElementById('score').innerText = score;
+            verifyBtn.classList.add('hidden');
+            status.classList.remove('hidden');
+            explanation.classList.remove('hidden');
+            
+            answeredQuestions++;
+
+            if(answeredQuestions === totalQuestions) {
+                document.getElementById('finish-container').classList.remove('hidden');
+                document.getElementById('final-score').innerText = score;
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        // Initialize
+        renderQuiz();
+    </script>
+</body>
+</html>
